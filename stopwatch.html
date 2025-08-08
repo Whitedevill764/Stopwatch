@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch Clock</title>
+    <style>
+        body {
+            background-color: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        button {
+            font-size: 18px;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #startBtn {
+            background-color: green;
+            color: white;
+        }
+
+        #startBtn.stop {
+            background-color: red;
+            color: white;
+        }
+
+        #lapBtn {
+            background-color: blue;
+            color: white;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 0 0;
+        }
+
+        li {
+            background-color: #333;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <label id="timeDisplay">00:00:00</label>
+        <button id="startBtn">Start</button>
+        <button id="lapBtn">Lap</button>
+        <ul id="lapList"></ul>
+    </div>
+
+    <script>
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let isRunning = false;
+
+        const timeDisplay = document.getElementById('timeDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const lapBtn = document.getElementById('lapBtn');
+        const lapList = document.getElementById('lapList');
+
+        function formatTime(milliseconds) {
+            const totalSeconds = Math.floor(milliseconds / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const ms = Math.floor((milliseconds % 1000) / 10);
+            
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}:${ms.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            const currentTime = Date.now();
+            elapsedTime = currentTime - startTime;
+            timeDisplay.textContent = formatTime(elapsedTime);
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                startTime = Date.now() - elapsedTime;
+                timerInterval = setInterval(updateDisplay, 10);
+                isRunning = true;
+                startBtn.textContent = 'Stop';
+                startBtn.classList.add('stop');
+                lapBtn.textContent = 'Lap';
+                lapBtn.classList.remove('reset');
+            } else {
+                clearInterval(timerInterval);
+                isRunning = false;
+                startBtn.textContent = 'Start';
+                startBtn.classList.remove('stop');
+                lapBtn.textContent = 'Reset';
+                lapBtn.classList.add('reset');
+            }
+        }
+
+        function lapOrReset() {
+            if (isRunning) {
+                const lapTime = formatTime(elapsedTime);
+                const lapItem = document.createElement('li');
+                lapItem.textContent = `Lap: ${lapTime}`;
+                lapList.insertBefore(lapItem, lapList.firstChild);
+            } else {
+                elapsedTime = 0;
+                timeDisplay.textContent = '00:00:00';
+                lapList.innerHTML = '';
+                lapBtn.textContent = 'Lap';
+                lapBtn.classList.remove('reset');
+            }
+        }
+
+        startBtn.addEventListener('click', startTimer);
+        lapBtn.addEventListener('click', lapOrReset);
+    </script>
+</body>
+</html>
